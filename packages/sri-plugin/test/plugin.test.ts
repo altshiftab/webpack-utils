@@ -6,7 +6,7 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 
 import webpack, {type Configuration, type Stats} from "webpack";
-import HtmlWebpackPlugin from "html-webpack-plugin";
+import HtmlPlugin from "@altshiftab/webpack-html-plugin";
 
 import SubresourceIntegrityPlugin from "../dist/index.js";
 
@@ -23,10 +23,15 @@ function runWebpack(configuration: Configuration): Promise<Stats> {
 }
 
 function makeConfiguration(directory: string): Configuration {
+    writeFileSync(
+        join(directory, "template.js"),
+        "export default `<!DOCTYPE html><html><head><title>t</title></head><body></body></html>`;",
+    );
+
     return {
         mode: "production",
         context: directory,
-        entry: "./entry.js",
+        entry: {main: "./entry.js"},
         output: {
             path: join(directory, "dist"),
             filename: "scripts/[name]-[contenthash].js",
@@ -34,7 +39,10 @@ function makeConfiguration(directory: string): Configuration {
             crossOriginLoading: "anonymous",
         },
         devtool: false,
-        plugins: [new HtmlWebpackPlugin(), new SubresourceIntegrityPlugin()],
+        plugins: [
+            new HtmlPlugin({template: "./template.js", filename: "index.html", chunks: ["main"]}),
+            new SubresourceIntegrityPlugin(),
+        ],
     };
 }
 
@@ -69,7 +77,7 @@ test("stays valid when realContentHash rewrites the sourceMappingURL comment", a
 
     const configuration = makeConfiguration(directory);
     // A script emitted with a source map embeds its own content hash in the
-    // sourceMappingURL comment, which webpack rewrites after html-webpack-plugin ran.
+    // sourceMappingURL comment, which webpack rewrites after the html plugin ran.
     configuration.devtool = "source-map";
     await runWebpack(configuration);
 
@@ -111,7 +119,7 @@ test("fails the build when a chunk is loaded at runtime", async t => {
     );
 });
 
-test("fails the build when html-webpack-plugin is missing", async t => {
+test("fails the build when no html plugin is present", async t => {
     const directory = mkdtempSync(join(tmpdir(), "sri-plugin-"));
     t.after(() => rmSync(directory, {recursive: true, force: true}));
 
@@ -122,6 +130,6 @@ test("fails the build when html-webpack-plugin is missing", async t => {
 
     await assert.rejects(
         runWebpack(configuration),
-        /SubresourceIntegrityPlugin: no html-webpack-plugin found/,
+        /SubresourceIntegrityPlugin: no html plugin found/,
     );
 });

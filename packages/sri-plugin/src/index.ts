@@ -1,8 +1,12 @@
 import {createHash} from "node:crypto";
 import {posix} from "node:path";
 
-import type {HtmlTagObject} from "html-webpack-plugin";
 import type {Compilation, Compiler} from "webpack";
+
+interface HtmlTagObject {
+    tagName: string;
+    attributes: Partial<Record<string, string | boolean | null>>;
+}
 
 const pluginName = "SubresourceIntegrityPlugin";
 
@@ -28,9 +32,10 @@ interface HtmlPluginHooks {
     };
 }
 
-// The html-webpack-plugin instance in the configuration must provide the hooks: importing
-// html-webpack-plugin here could yield a second copy of the module (e.g. when the package
-// manager did not deduplicate it), whose hooks the configured instance would never call.
+// The html plugin instance in the configuration must provide the hooks: importing the html
+// plugin package here could yield a second copy of the module (e.g. when the package manager
+// did not deduplicate it), whose hooks the configured instance would never call. The duck-typed
+// lookup works with both @altshiftab/webpack-html-plugin and html-webpack-plugin.
 function getHtmlPluginHooks(compiler: Compiler, compilation: Compilation): HtmlPluginHooks | undefined {
     for (const plugin of compiler.options.plugins ?? []) {
         if (plugin == null || typeof plugin !== "object")
@@ -66,7 +71,7 @@ export class SubresourceIntegrityPlugin {
             const htmlPluginHooks = getHtmlPluginHooks(compiler, compilation);
             if (!htmlPluginHooks) {
                 compilation.errors.push(new WebpackError(
-                    `${pluginName}: no html-webpack-plugin found in the configuration; integrity attributes cannot be added`
+                    `${pluginName}: no html plugin found in the configuration; integrity attributes cannot be added`
                 ));
                 return;
             }

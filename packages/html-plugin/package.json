@@ -1,0 +1,42 @@
+{
+    "name": "@altshiftab/webpack-html-plugin",
+    "version": "0.0.1",
+    "type": "module",
+    "homepage": "https://github.com/altshiftab/webpack-utils",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/altshiftab/webpack-utils.git",
+        "directory": "packages/html-plugin"
+    },
+    "publishConfig": {
+        "registry": "https://npm.pkg.github.com/",
+        "access": "public"
+    },
+    "main": "dist/index.js",
+    "module": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        }
+    },
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "prepare": "npm run build",
+        "build": "tsc",
+        "test": "npm run build && node --test"
+    },
+    "peerDependencies": {
+        "webpack": "^5.20.0"
+    },
+    "devDependencies": {
+        "@types/node": "^26.1.2",
+        "css-loader": "^7.1.4",
+        "html-loader": "^5.1.0",
+        "mini-css-extract-plugin": "^2.10.2",
+        "webpack": "^5.109.2"
+    }
+}

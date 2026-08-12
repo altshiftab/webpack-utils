@@ -1,6 +1,6 @@
 {
     "name": "@altshiftab/webpack-sri-plugin",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "type": "module",
     "homepage": "https://github.com/altshiftab/webpack-utils",
     "repository": {
@@ -30,12 +30,11 @@
         "test": "npm run build && node --test"
     },
     "peerDependencies": {
-        "html-webpack-plugin": "^5.0.0",
         "webpack": "^5.20.0"
     },
     "devDependencies": {
+        "@altshiftab/webpack-html-plugin": "^0.0.1",
         "@types/node": "^26.1.2",
-        "html-webpack-plugin": "^5.6.8",
         "webpack": "^5.109.2"
     }
 }
