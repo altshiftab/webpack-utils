@@ -1,9 +1,8 @@
 import {parse, type Program} from "acorn";
-import postcss from "postcss";
-// @ts-ignore
-import postcssMinify from "postcss-minify";
 
-const postCssProcessor = postcss(postcssMinify());
+import {minifyCss} from "./css.js";
+
+export {minifyCss} from "./css.js";
 
 const PLACEHOLDER = "@TEMPLATE_EXPRESSION";
 
@@ -68,10 +67,7 @@ function parseProgram(source: string): Program {
 }
 
 function minifyCssQuasis(quasis: TemplateElementNode[]): string[] {
-    const minified = postCssProcessor
-        .process(quasis.map(quasi => quasi.value.raw ?? "").join(PLACEHOLDER))
-        .css
-        .trim()
+    const minified = minifyCss(quasis.map(quasi => quasi.value.raw ?? "").join(PLACEHOLDER))
         .split(PLACEHOLDER);
     return quasis.map((_, i) => minified[i] ?? "");
 }
